@@ -8,7 +8,7 @@ import (
 )
 
 type taskService struct {
-	taskRepo domain.TaskRepository
+	taskRepo    domain.TaskRepository
 	projectRepo domain.ProjectRepository
 }
 
@@ -16,7 +16,7 @@ func NewTaskService(taskRepo domain.TaskRepository, projectRepo domain.ProjectRe
 	return &taskService{taskRepo: taskRepo, projectRepo: projectRepo}
 }
 
-func (s *taskService) Create(projectID, requesterID, title, description string, priority domain.TaskPriority, assigneeID *string, dueDate *time.Time) (*domain.Task, error){
+func (s *taskService) Create(projectID, requesterID, title, description string, priority domain.TaskPriority, assigneeID *string, dueDate *time.Time) (*domain.Task, error) {
 	project, err := s.projectRepo.FindByID(projectID)
 	if err != nil {
 		return nil, err
@@ -26,13 +26,17 @@ func (s *taskService) Create(projectID, requesterID, title, description string, 
 	}
 
 	task := &domain.Task{
-		ProjectID: projectID,
-		AssigneeID: assigneeID,
-		Title: title,
+		ProjectID:   projectID,
+		Title:       title,
 		Description: description,
-		Status: domain.TaskStatusTodo,
-		Priority: priority,
-		DueDate: dueDate,
+		Status:      domain.TaskStatusTodo,
+		Priority:    priority,
+	}
+	if assigneeID != nil {
+		task.AssigneeID = *assigneeID
+	}
+	if dueDate != nil {
+		task.DueDate = *dueDate
 	}
 	if err := s.taskRepo.Create(task); err != nil {
 		return nil, fmt.Errorf("failed to create task: %w", err)
@@ -40,7 +44,7 @@ func (s *taskService) Create(projectID, requesterID, title, description string, 
 	return task, nil
 }
 
-func (s *taskService) GetByID(id string) (*domain.Task, error) {
+func (s *taskService) GetByID(id, requesterID string) (*domain.Task, error) {
 	return s.taskRepo.FindByID(id)
 }
 
@@ -67,14 +71,14 @@ func (s *taskService) Update(id, requesterID string, updates map[string]interfac
 	if description, ok := updates["description"].(string); ok {
 		task.Description = description
 	}
-	if priority, ok := updates["priority"].(int); ok {
+	if priority, ok := updates["priority"].(domain.TaskPriority); ok {
 		task.Priority = priority
 	}
 	if assigneeID, ok := updates["assignee_id"].(string); ok {
-		task.AssigneeID = &assigneeID
+		task.AssigneeID = assigneeID
 	}
 	if dueDate, ok := updates["due_date"].(time.Time); ok {
-		task.DueDate = &dueDate
+		task.DueDate = dueDate
 	}
 
 	if err := s.taskRepo.Update(task); err != nil {
@@ -92,6 +96,10 @@ func (s *taskService) UpdateStatus(id string, status domain.TaskStatus) (*domain
 
 func (s *taskService) Delete(id, requesterID string) error {
 	task, err := s.taskRepo.FindByID(id)
+	if err != nil {
+		return err
+	}
+	project, err := s.projectRepo.FindByID(task.ProjectID)
 	if err != nil {
 		return err
 	}

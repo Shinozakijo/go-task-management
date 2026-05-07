@@ -4,7 +4,7 @@ import (
 	"net/http"
 
 	"github.com/gin-gonic/gin"
-	""github.com/shinozakijo/task-management/internal/domain"
+	"github.com/shinozakijo/task-management/internal/domain"
 )
 
 type AuthHandler struct {

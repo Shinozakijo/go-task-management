@@ -6,15 +6,15 @@ import (
 	"time"
 
 	"github.com/golang-jwt/jwt/v5"
-	"golang.org/x/crypto/bcrypt"
 	"github.com/shinozakijo/task-management/internal/domain"
+	"golang.org/x/crypto/bcrypt"
 )
 
 type authService struct {
 	userRepo domain.UserRepository
 }
 
-func NewAuthService(userRepo domain.UserRepository) domain.AuthService {
+func NewAuthService(userRepo domain.UserRepository) domain.UserService {
 	return &authService{userRepo: userRepo}
 }
 
@@ -52,7 +52,7 @@ func (s *authService) Login(email, password string) (string, error) {
 		return "", domain.ErrUnauthorized
 	}
 
-	retunr generateJWT(user.ID)
+	return generateJWT(user.ID)
 }
 
 func generateJWT(userID string) (string, error) {

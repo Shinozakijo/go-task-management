@@ -14,7 +14,7 @@ func NewProjectService(projectRepo domain.ProjectRepository) domain.ProjectServi
 	return &projectService{projectRepo: projectRepo}
 }
 
-func (s *projectService) Create(ownerID, name, description string) (*domain.Project, error) {
+func (s *projectService) CreateProject(ownerID, name, description string) (*domain.Project, error) {
 	project := &domain.Project{
 		OwnerID:     ownerID,
 		Name:        name,
@@ -43,7 +43,7 @@ func (s *projectService) List(ownerID string, limit, offset int) ([]*domain.Proj
 }
 
 func (s *projectService) Update(id, requesterID, name, description string) (*domain.Project, error) {
-	project, err := s.GetByID(id, ownerID)
+	project, err := s.GetByID(id, requesterID)
 	if err != nil {
 		return nil, err
 	}

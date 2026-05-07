@@ -38,7 +38,7 @@ func AuthRequired() gin.HandlerFunc {
 			return
 		}
 
-		c.set("userID", claims["userID"])
+		c.Set("userID", claims["userID"])
 		c.Next()
 	}
 }

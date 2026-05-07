@@ -27,7 +27,7 @@ func (h *ProjectHandler) Create(c *gin.Context) {
 		return
 	}
 
-	project, err := h.projectService.Create(userID, req.Name, req.Description)
+	project, err := h.projectService.CreateProject(userID, req.Name, req.Description)
 	if err != nil {
 		c.JSON(http.StatusInternalServerError, gin.H{"error": "Failed to create project"})
 		return

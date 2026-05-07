@@ -22,11 +22,11 @@ func (h *TaskHandler) Create(c *gin.Context) {
 	projectID := c.Param("id")
 
 	var req struct {
-		Title       string    `json:"title" binding:"required"`
-		Description string    `json:"description"`
-		Priority    int       `json:"priority"`
-		AssigneeID  string    `json:"assignee_id"`
-		DueDate     time.Time `json:"due_date"`
+		Title       string              `json:"title" binding:"required"`
+		Description string              `json:"description"`
+		Priority    domain.TaskPriority `json:"priority"`
+		AssigneeID  string              `json:"assignee_id"`
+		DueDate     time.Time           `json:"due_date"`
 	}
 	if err := c.ShouldBindJSON(&req); err != nil {
 		c.JSON(http.StatusBadRequest, gin.H{"error": err.Error()})
@@ -34,10 +34,10 @@ func (h *TaskHandler) Create(c *gin.Context) {
 	}
 
 	if req.Priority == "" {
-		req.Priority = domian.PriorityMedium
+		req.Priority = domain.TaskPriorityMedium
 	}
 
-	task, err := h.taskService.Create(projectID, userID, req.Title, req.Description, req.Priority, req.AssigneeID, req.DueDate)
+	task, err := h.taskService.Create(projectID, userID, req.Title, req.Description, req.Priority, &req.AssigneeID, &req.DueDate)
 	if err != nil {
 		handlerServerError(c, err)
 		return
@@ -59,7 +59,7 @@ func (h *TaskHandler) ListByProject(c *gin.Context) {
 }
 
 func (h *TaskHandler) GetByID(c *gin.Context) {
-	task, err := h.taskService.GetByID(c.Param("id"))
+	task, err := h.taskService.GetByID(c.Param("id"), c.GetString("user_id"))
 	if err != nil {
 		handlerServerError(c, err)
 		return
@@ -70,11 +70,11 @@ func (h *TaskHandler) GetByID(c *gin.Context) {
 func (h *TaskHandler) Update(c *gin.Context) {
 	userID := c.GetString("user_id")
 	var req struct {
-		Title       string    `json:"title"`
-		Description string    `json:"description"`
-		Priority    int       `json:"priority"`
-		AssigneeID  string    `json:"assignee_id"`
-		DueDate     time.Time `json:"due_date"`
+		Title       string              `json:"title"`
+		Description string              `json:"description"`
+		Priority    domain.TaskPriority `json:"priority"`
+		AssigneeID  string              `json:"assignee_id"`
+		DueDate     time.Time           `json:"due_date"`
 	}
 	if err := c.ShouldBindJSON(&req); err != nil {
 		c.JSON(http.StatusBadRequest, gin.H{"error": err.Error()})
